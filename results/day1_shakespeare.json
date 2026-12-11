@@ -1,0 +1,94 @@
+{
+  "args": {
+    "data_dir": "data",
+    "steps": 3000,
+    "batch_size": 32,
+    "block_size": 64,
+    "n_layer": 2,
+    "n_head": 4,
+    "n_embd": 64,
+    "pos": "learned",
+    "lr": 0.003,
+    "warmup": 100,
+    "weight_decay": 0.0,
+    "clip": 1.0,
+    "eval_every": 500,
+    "eval_batches": 20,
+    "dtype": "float32",
+    "seed": 0,
+    "sample_len": 300,
+    "prompt": "ROMEO:",
+    "json": "runs/day1.json"
+  },
+  "config": {
+    "vocab_size": 65,
+    "block_size": 64,
+    "n_layer": 2,
+    "n_head": 4,
+    "n_embd": 64,
+    "pos": "learned",
+    "init_std": 0.02,
+    "seed": 0,
+    "dtype": "float32"
+  },
+  "params": 112577,
+  "baselines": {
+    "uniform (ln V)": 4.174387269895637,
+    "unigram": 3.3473303372775036,
+    "bigram": 2.4818894321158234
+  },
+  "history": [
+    {
+      "step": 0,
+      "train": 4.188465905189514,
+      "val": 4.187411308288574,
+      "time_s": 0.0
+    },
+    {
+      "step": 500,
+      "batch_loss": 2.0606307983398438,
+      "train": 2.007152187824249,
+      "val": 2.0910473346710203,
+      "time_s": 21.401380965999124
+    },
+    {
+      "step": 1000,
+      "batch_loss": 1.7421627044677734,
+      "train": 1.7520203053951264,
+      "val": 1.9232331395149231,
+      "time_s": 42.77841506999903
+    },
+    {
+      "step": 1500,
+      "batch_loss": 1.6064653396606445,
+      "train": 1.6515867233276367,
+      "val": 1.8227151334285736,
+      "time_s": 66.39421411099829
+    },
+    {
+      "step": 2000,
+      "batch_loss": 1.5750772953033447,
+      "train": 1.590730357170105,
+      "val": 1.7875531375408173,
+      "time_s": 88.51971040999706
+    },
+    {
+      "step": 2500,
+      "batch_loss": 1.6457066535949707,
+      "train": 1.5521752834320068,
+      "val": 1.746071493625641,
+      "time_s": 109.84773226199832
+    },
+    {
+      "step": 3000,
+      "batch_loss": 1.546687364578247,
+      "train": 1.5347875297069549,
+      "val": 1.7255406141281129,
+      "time_s": 130.9795167839984
+    }
+  ],
+  "train_time_s": 130.97960405499907,
+  "sample": "ROMEO:\nHa! which Aubody go been your hath myself.\n\nSICINIUS:\nConfence!\nLet God whensellent thumbly\nWould thee.\n\nIt that three here friender'd thring:\nIs those shem the know to hundry, with speak,\nAnd yongue comforthlem: I withou as man!\nBut servy with robmany, hollow the lan\nat thy husblreel, make me; who",
+  "python": "3.13.5",
+  "numpy": "2.5.5"
+}
