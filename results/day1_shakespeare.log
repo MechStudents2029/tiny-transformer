@@ -1,0 +1,29 @@
+data: 1,115,394 chars, vocab 65, train 1,003,854 / val 111,540
+baseline val loss, uniform (ln V): 4.1744
+baseline val loss, unigram: 3.3473
+baseline val loss, bigram: 2.4819
+model: 112,577 params, Config(vocab_size=65, block_size=64, n_layer=2, n_head=4, n_embd=64, pos='learned', init_std=0.02, seed=0, dtype='float32')
+step 0: train 4.1885  val 4.1874  (ln V = 4.1744)
+step 500: batch 2.0606  train 2.0072  val 2.0910  lr 2.88e-03  21.4s
+step 1000: batch 1.7422  train 1.7520  val 1.9232  lr 2.41e-03  42.8s
+step 1500: batch 1.6065  train 1.6516  val 1.8227  lr 1.72e-03  66.4s
+step 2000: batch 1.5751  train 1.5907  val 1.7876  lr 1.02e-03  88.5s
+step 2500: batch 1.6457  train 1.5522  val 1.7461  lr 4.94e-04  109.8s
+step 3000: batch 1.5467  train 1.5348  val 1.7255  lr 3.00e-04  131.0s
+
+--- sample (temperature 1.0, seed 0) ---
+ROMEO:
+Ha! which Aubody go been your hath myself.
+
+SICINIUS:
+Confence!
+Let God whensellent thumbly
+Would thee.
+
+It that three here friender'd thring:
+Is those shem the know to hundry, with speak,
+And yongue comforthlem: I withou as man!
+But servy with robmany, hollow the lan
+at thy husblreel, make me; who
+---
+train time 131.0s (43.7 ms/step incl. evals)
