@@ -114,8 +114,10 @@ dx = ( g − mean(g) − x̂ ⊙ mean(g ⊙ x̂) ) / √(σ² + ε)
 ```
 
 The two subtracted terms come from `μ` and `σ` depending on every input: the
-gradient is projected so it has zero mean and is orthogonal to `x̂`, which is
-why shifting or scaling the input of a layer norm doesn't change its output.
+gradient is projected so it has zero mean and (for ε = 0) is orthogonal to
+`x̂`. This is the backward-pass version of the forward invariance: shifting
+or scaling a layer norm's input doesn't change its output, so the gradient
+has no component in those directions.
 
 ### The rest
 
