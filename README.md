@@ -67,6 +67,8 @@ never masked, so no row is all `−∞`.
 
 ### Attention, backward
 
+Step-by-step version with shapes: [docs/attention-gradients.md](docs/attention-gradients.md).
+
 `O = P V` is a matrix product, so
 
 ```
