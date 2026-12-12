@@ -137,3 +137,13 @@ def test_checkpoint_has_no_pickled_objects(tmp_path):
     with np.load(path, allow_pickle=False) as f:  # would raise if any array were an object array
         assert all(f[k].dtype != object for k in f.files)
 
+
+
+def test_cosine_schedule_shape():
+    from tiny_transformer import cosine_lr
+    lrs = [cosine_lr(s, 1000, 1e-3, warmup=100, min_ratio=0.1) for s in range(1000)]
+    assert lrs[0] == pytest.approx(1e-5) and lrs[99] == pytest.approx(1e-3)
+    assert all(a < b for a, b in zip(lrs[:100], lrs[1:100]))          # warmup: increasing
+    assert all(a >= b for a, b in zip(lrs[100:], lrs[101:]))           # decay: non-increasing
+    assert lrs[100 + 450] == pytest.approx(0.55e-3, rel=1e-6)          # halfway: mean of max and floor
+    assert lrs[-1] == pytest.approx(1e-4, rel=1e-3)                    # ends at the floor
