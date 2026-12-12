@@ -1,0 +1,102 @@
+$ python scripts/generate.py checkpoints/day2_shakespeare.npz --n 200 --seed 0 --show-entropy --temperature 0
+ROMEO:
+What she was the seas that shall be so should be
+The seat of the seat of the seat of the seats of the seas
+That thou shalt be so be so be so should be
+The strength to the seat of the seat of the seas
+
+mean entropy per char: model 1.702 nats, sampled distribution 0.000 nats (T=0.0, top_k=None, top_p=None)
+
+
+$ python scripts/generate.py checkpoints/day2_shakespeare.npz --n 200 --seed 0 --show-entropy --temperature 0.5
+ROMEO:
+Ha' then thou comest thou, the could since of the did country
+The world the world of the world.
+
+QUEEN ELIZABETH:
+I am dispatience, or thou so long the sensel of your sons,
+That the statued of your l
+
+mean entropy per char: model 1.368 nats, sampled distribution 0.816 nats (T=0.5, top_k=None, top_p=None)
+
+
+$ python scripts/generate.py checkpoints/day2_shakespeare.npz --n 200 --seed 0 --show-entropy --temperature 0.8
+ROMEO:
+Ha! who woe, thou hast thyself and my grace thirs;
+The king fall eye one, here she is thence.
+Set their mercy an thy seems best
+In the spress, for my hand: I'll love to hold.
+
+Third Norfolk, may God'
+
+mean entropy per char: model 1.388 nats, sampled distribution 1.164 nats (T=0.8, top_k=None, top_p=None)
+
+
+$ python scripts/generate.py checkpoints/day2_shakespeare.npz --n 200 --seed 0 --show-entropy --temperature 1.0
+ROMEO:
+Ha! who, takes you all thyself and love,
+Shame as excellenance himself:
+You's is not substrayst with thee was ardennes
+Into frienderer'd withal was take his senses.
+
+ROMEO:
+Whose that alone monur tru
+
+mean entropy per char: model 1.347 nats, sampled distribution 1.347 nats (T=1.0, top_k=None, top_p=None)
+
+
+$ python scripts/generate.py checkpoints/day2_shakespeare.npz --n 200 --seed 0 --show-entropy --temperature 1.0 --top-k 10
+ROMEO:
+Ha! who, takes you all thyself and myself.
+
+MERCUTIO:
+Brother shall be, whereof she sit surely:
+Why, to pluck as thy teeps best heaving,
+Which is thine of you have despery but with his friend.
+What, 
+
+mean entropy per char: model 1.250 nats, sampled distribution 1.094 nats (T=1.0, top_k=10, top_p=None)
+
+
+$ python scripts/generate.py checkpoints/day2_shakespeare.npz --n 200 --seed 0 --show-entropy --temperature 1.0 --top-p 0.9
+ROMEO:
+Ha! who, thou comes but love's confess'd play them that
+chance himself.
+Then, is not substings, you done my presently.
+
+HORTENSIO:
+The strength way the people haste from your mother of hope
+Tickless 
+
+mean entropy per char: model 1.316 nats, sampled distribution 1.052 nats (T=1.0, top_k=None, top_p=0.9)
+
+
+$ python scripts/generate.py checkpoints/day2_shakespeare.npz --n 200 --seed 0 --show-entropy --temperature 0.8 --top-k 20 --top-p 0.95
+ROMEO:
+Ha! who woe, thou hast thou shalt country,
+Is not for for a carents and whereof.
+
+POMPEY:
+Yet, as they do temper think it shall be the strength
+Was than every herself, if he sire, and counterfell to 
+
+mean entropy per char: model 1.387 nats, sampled distribution 1.003 nats (T=0.8, top_k=20, top_p=0.95)
+
+
+$ python scripts/generate.py checkpoints/day2_shakespeare.npz --n 200 --seed 0 --show-entropy --temperature 1.5
+ROMEO:
+Gace; sith
+Yes time and gyzion, poor, espijesty to take that
+But curdow,' hitness'd spsants
+aws younges, grass say, I'al what.
+
+First Lorrow:
+Bly sis.
+
+MERSET:
+I'll drunky attisonm-anquess,
+No wickwa
+
+mean entropy per char: model 1.285 nats, sampled distribution 1.778 nats (T=1.5, top_k=None, top_p=None)
+
+

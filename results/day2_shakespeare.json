@@ -1,0 +1,170 @@
+{
+  "args": {
+    "data_dir": "data",
+    "steps": 10000,
+    "batch_size": 32,
+    "block_size": 64,
+    "n_layer": 2,
+    "n_head": 4,
+    "n_embd": 64,
+    "pos": "learned",
+    "lr": 0.003,
+    "warmup": 200,
+    "min_lr_ratio": 0.1,
+    "weight_decay": 0.0,
+    "clip": 1.0,
+    "eval_every": 1000,
+    "eval_batches": 20,
+    "dtype": "float32",
+    "seed": 0,
+    "sample_len": 300,
+    "prompt": "ROMEO:",
+    "temperatures": "0,0.5,0.8,1.0",
+    "top_k": null,
+    "top_p": null,
+    "json": "results/day2_shakespeare.json",
+    "checkpoint": "checkpoints/day2_shakespeare.npz",
+    "ckpt_dtype": "float16"
+  },
+  "config": {
+    "vocab_size": 65,
+    "block_size": 64,
+    "n_layer": 2,
+    "n_head": 4,
+    "n_embd": 64,
+    "pos": "learned",
+    "init_std": 0.02,
+    "seed": 0,
+    "dtype": "float32"
+  },
+  "params": 112577,
+  "baselines": {
+    "uniform (ln V)": 4.174387269895637,
+    "unigram": 3.3473303372775036,
+    "bigram": 2.4818894321158234
+  },
+  "history": [
+    {
+      "step": 0,
+      "train": 4.188465905189514,
+      "val": 4.187411308288574,
+      "time_s": 0.0
+    },
+    {
+      "step": 1000,
+      "lr": 0.0029559577722026486,
+      "batch_loss": 1.7318215370178223,
+      "train": 1.745184499025345,
+      "val": 1.9225987195968628,
+      "time_s": 61.7858028260016
+    },
+    {
+      "step": 2000,
+      "lr": 0.0027816549748309392,
+      "batch_loss": 1.588365077972412,
+      "train": 1.5947253286838532,
+      "val": 1.7905399262905122,
+      "time_s": 107.96294410499831
+    },
+    {
+      "step": 3000,
+      "lr": 0.0024920495427903843,
+      "batch_loss": 1.5595539808273315,
+      "train": 1.5384285748004913,
+      "val": 1.735427623987198,
+      "time_s": 151.26703992799594
+    },
+    {
+      "step": 4000,
+      "lr": 0.002116648940874901,
+      "batch_loss": 1.4758529663085938,
+      "train": 1.4868804395198822,
+      "val": 1.6938867092132568,
+      "time_s": 192.19433540799946
+    },
+    {
+      "step": 5000,
+      "lr": 0.0016937021755571494,
+      "batch_loss": 1.500179409980774,
+      "train": 1.456385511159897,
+      "val": 1.670639544725418,
+      "time_s": 233.09152695100056
+    },
+    {
+      "step": 6000,
+      "lr": 0.001266302660863862,
+      "batch_loss": 1.4664946794509888,
+      "train": 1.4343038320541381,
+      "val": 1.6497797429561616,
+      "time_s": 276.70733132999885
+    },
+    {
+      "step": 7000,
+      "lr": 0.0008779974948031439,
+      "batch_loss": 1.429030179977417,
+      "train": 1.4051318287849426,
+      "val": 1.6222231268882752,
+      "time_s": 317.8972619929991
+    },
+    {
+      "step": 8000,
+      "lr": 0.0005683505106087186,
+      "batch_loss": 1.4238172769546509,
+      "train": 1.3865915894508363,
+      "val": 1.607843244075775,
+      "time_s": 412.05364413099596
+    },
+    {
+      "step": 9000,
+      "lr": 0.0003689111768809541,
+      "batch_loss": 1.42044198513031,
+      "train": 1.3741596639156342,
+      "val": 1.6088961005210876,
+      "time_s": 452.43161864799913
+    },
+    {
+      "step": 10000,
+      "lr": 0.0003000000693667526,
+      "batch_loss": 1.3224561214447021,
+      "train": 1.3685225903987885,
+      "val": 1.602025955915451,
+      "time_s": 493.0724079739957
+    }
+  ],
+  "train_time_s": 493.07253034399764,
+  "full_val_loss": 1.6000625140083917,
+  "samples": [
+    {
+      "temperature": 0.0,
+      "top_k": null,
+      "top_p": null,
+      "seed": 0,
+      "text": "ROMEO:\nWhat she was the seas that shall be so should be\nThe seat of the seat of the seat of the seats of the seas\nThat thou shalt be so be so be so should be\nThe strength to the seat of the seat of the seas\nThat thou shalt be so be so be so should be\nThe strength to the seat of the seat of the seas\nThat t"
+    },
+    {
+      "temperature": 0.5,
+      "top_k": null,
+      "top_p": null,
+      "seed": 0,
+      "text": "ROMEO:\nHa' then thou comest thou, the could since of the did country\nThe world the world of the world.\n\nQUEEN ELIZABETH:\nI am dispatience, or thou so long the sensel of your sons,\nThat the statued of your lordship of servants,\nAnd then the compassion of all with a state of occurses.\nAs the sense enemy to "
+    },
+    {
+      "temperature": 0.8,
+      "top_k": null,
+      "top_p": null,
+      "seed": 0,
+      "text": "ROMEO:\nHa! who woe, thou hast thyself and my grace things\nWe child be forth nothings.\n\nKING RICHARD II:\nWhat's revered Some scent deserved them, deer\nIs thing shird all with these tooport blood;\nI long Prove thee.\n\nMARCIUS:\nWhy begg'd it no, but, where yet it mischieve;\nFor 'twas withal, lords, gentle wit"
+    },
+    {
+      "temperature": 1.0,
+      "top_k": null,
+      "top_p": null,
+      "seed": 0,
+      "text": "ROMEO:\nHa! who, takes you all thyself and love,\nShame as excellenance himself:\nYou's is not substrayst with theart\nWhat short is: and adver, his great unto Clarence;\nForefendon your own that best doth,\n'Twas perjued.\n\nBRAKENBURY:\nWhat's most conveylly our governs promost par to stumbly to thee--\n\nKING RIC"
+    }
+  ],
+  "sample": "ROMEO:\nWhat she was the seas that shall be so should be\nThe seat of the seat of the seat of the seats of the seas\nThat thou shalt be so be so be so should be\nThe strength to the seat of the seat of the seas\nThat thou shalt be so be so be so should be\nThe strength to the seat of the seat of the seas\nThat t",
+  "python": "3.13.5",
+  "numpy": "2.5.5",
+  "cpu_count": 8
+}

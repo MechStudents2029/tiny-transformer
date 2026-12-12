@@ -1,0 +1,72 @@
+data: 1,115,394 chars, vocab 65, train 1,003,854 / val 111,540
+baseline val loss, uniform (ln V): 4.1744
+baseline val loss, unigram: 3.3473
+baseline val loss, bigram: 2.4819
+model: 112,577 params, Config(vocab_size=65, block_size=64, n_layer=2, n_head=4, n_embd=64, pos='learned', init_std=0.02, seed=0, dtype='float32')
+step 0: train 4.1885  val 4.1874  (ln V = 4.1744)
+step 1000: batch 1.7318  train 1.7452  val 1.9226  lr 2.96e-03  61.8s
+step 2000: batch 1.5884  train 1.5947  val 1.7905  lr 2.78e-03  108.0s
+step 3000: batch 1.5596  train 1.5384  val 1.7354  lr 2.49e-03  151.3s
+step 4000: batch 1.4759  train 1.4869  val 1.6939  lr 2.12e-03  192.2s
+step 5000: batch 1.5002  train 1.4564  val 1.6706  lr 1.69e-03  233.1s
+step 6000: batch 1.4665  train 1.4343  val 1.6498  lr 1.27e-03  276.7s
+step 7000: batch 1.4290  train 1.4051  val 1.6222  lr 8.78e-04  317.9s
+step 8000: batch 1.4238  train 1.3866  val 1.6078  lr 5.68e-04  412.1s
+step 9000: batch 1.4204  train 1.3742  val 1.6089  lr 3.69e-04  452.4s
+step 10000: batch 1.3225  train 1.3685  val 1.6020  lr 3.00e-04  493.1s
+full validation split loss: 1.6001 (1.0s)
+
+--- sample (temperature 0.0, top_k None, top_p None, seed 0) ---
+ROMEO:
+What she was the seas that shall be so should be
+The seat of the seat of the seat of the seats of the seas
+That thou shalt be so be so be so should be
+The strength to the seat of the seat of the seas
+That thou shalt be so be so be so should be
+The strength to the seat of the seat of the seas
+That t
+---
+
+--- sample (temperature 0.5, top_k None, top_p None, seed 0) ---
+ROMEO:
+Ha' then thou comest thou, the could since of the did country
+The world the world of the world.
+
+QUEEN ELIZABETH:
+I am dispatience, or thou so long the sensel of your sons,
+That the statued of your lordship of servants,
+And then the compassion of all with a state of occurses.
+As the sense enemy to 
+---
+
+--- sample (temperature 0.8, top_k None, top_p None, seed 0) ---
+ROMEO:
+Ha! who woe, thou hast thyself and my grace things
+We child be forth nothings.
+
+KING RICHARD II:
+What's revered Some scent deserved them, deer
+Is thing shird all with these tooport blood;
+I long Prove thee.
+
+MARCIUS:
+Why begg'd it no, but, where yet it mischieve;
+For 'twas withal, lords, gentle wit
+---
+
+--- sample (temperature 1.0, top_k None, top_p None, seed 0) ---
+ROMEO:
+Ha! who, takes you all thyself and love,
+Shame as excellenance himself:
+You's is not substrayst with theart
+What short is: and adver, his great unto Clarence;
+Forefendon your own that best doth,
+'Twas perjued.
+
+BRAKENBURY:
+What's most conveylly our governs promost par to stumbly to thee--
+
+KING RIC
+---
+train time 493.1s (49.3 ms/step incl. evals)
+checkpoint: checkpoints/day2_shakespeare.npz (217,036 bytes, float16)
