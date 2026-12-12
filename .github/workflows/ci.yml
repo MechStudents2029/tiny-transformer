@@ -25,3 +25,7 @@ jobs:
         run: pytest -v
       - name: Gradient check report
         run: python scripts/gradcheck_report.py
+      - name: Generate from the committed checkpoint (greedy, then sampled)
+        run: |
+          python scripts/generate.py checkpoints/day2_shakespeare.npz --n 120 --temperature 0
+          python scripts/generate.py checkpoints/day2_shakespeare.npz --n 120 --temperature 0.8 --top-k 20 --top-p 0.95 --show-entropy
