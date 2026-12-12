@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.2.0 — 2026-12-12
+
+### Added
+- `tiny_transformer/sampling.py`: temperature (T = 0 is exact greedy decoding), top-k,
+  top-p (nucleus), vectorised inverse-CDF sampling that never draws a truncated token,
+  and `entropy`. `TinyTransformer.generate` takes `temperature`, `top_k`, `top_p`.
+- `tiny_transformer/checkpoint.py`: `save_checkpoint` / `load_checkpoint`, weights +
+  config + vocabulary in one `.npz` with no pickled objects, optional float16 storage.
+- `tiny_transformer/schedule.py`: `cosine_lr` (linear warmup, cosine decay to a floor),
+  moved out of `scripts/train.py`; `--min-lr-ratio` flag.
+- `tiny_transformer/evaluate.py`: `full_split_loss`, exact loss over every
+  non-overlapping window of a split.
+- `scripts/generate.py` (with `--show-entropy`) and `scripts/evaluate.py`;
+  `train.py --checkpoint --temperatures --top-k --top-p`.
+- `checkpoints/day2_shakespeare.npz` (217,036 bytes) for the browser demo.
+- Measured Day 2 run (`results/day2_shakespeare.*`): same 112,577-parameter model,
+  10,000 steps in 493.1 s on CPU, val loss 1.6020 (Day 1: 1.7255), 1.6001 on the full
+  validation split and 1.6000 after the float16 round trip. Samples at T = 0 / 0.5 /
+  0.8 / 1.0 / 1.5 and with top-k / top-p in `results/day2_samples.log`.
+- `docs/sampling-and-schedules.md`: entropy vs temperature (`dH/dβ = −β Var_p(z)`),
+  top-k vs top-p, why warmup + cosine.
+- Tests: 64 in total (27 new): normalisation, T → 0 equals argmax, entropy monotone in
+  T, top-k support, top-p prefix, empirical sampling frequencies, checkpoint round trip
+  with identical logits, the committed checkpoint's shape and greedy output, exact
+  full-split loss, schedule shape. CI also generates from the checkpoint.
+
+### Notes
+- Greedy (T = 0) samples loop quickly ("the seat of the seat of the seas"), which is
+  why the README shows T = 0.5–1.0 and truncated sampling instead.
+
 ## 0.1.0 — 2026-12-11
 
 ### Added
