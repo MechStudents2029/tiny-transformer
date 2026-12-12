@@ -361,6 +361,9 @@ turns them into one character:
   (`u ~ U(0,1)`, first index with cumulative probability > `u`), clamped so
   round-off can never pick a removed token.
 
+The derivation of `dH/dβ`, why greedy decoding loops, and the edge cases of
+top-p are written out in [`docs/sampling-and-schedules.md`](docs/sampling-and-schedules.md).
+
 ## Learning-rate schedule
 
 `η = η_max (t+1)/W` for the first `W` steps, then
@@ -369,7 +372,7 @@ remaining steps and floor `r = 0.1`. Warmup protects the first updates, when
 Adam's second-moment estimate rests on only a few gradients. The cosine keeps
 the rate near its peak for a long time, then lowers it smoothly. Late in
 training the loss is limited by gradient noise, and a smaller step settles
-lower.
+lower. More in [`docs/sampling-and-schedules.md`](docs/sampling-and-schedules.md#learning-rate-warmup-then-cosine).
 
 ## Limitations
 

@@ -5,7 +5,7 @@ loss during training and generated samples; optionally writes everything to JSON
 and the final weights + vocabulary to a .npz checkpoint (see scripts/generate.py).
 
 Learning rate: linear warmup for --warmup steps, then cosine decay to
---min-lr-ratio * --lr at the last step (see the README).
+--min-lr-ratio * --lr at the last step (see docs/sampling-and-schedules.md).
 """
 
 import argparse
