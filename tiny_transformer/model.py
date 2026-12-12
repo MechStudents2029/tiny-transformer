@@ -4,8 +4,9 @@ from dataclasses import asdict, dataclass
 
 import numpy as np
 
-from .layers import Block, Embedding, LayerNorm, Linear, Module, sinusoidal_positions, softmax
+from .layers import Block, Embedding, LayerNorm, Linear, Module, sinusoidal_positions
 from .losses import cross_entropy
+from .sampling import sample
 
 
 @dataclass
@@ -87,16 +88,19 @@ class TinyTransformer(Module):
         """Per-layer attention probabilities from the last forward: list of (B, H, T, T)."""
         return [b.attn.att for b in self.blocks]
 
-    def generate(self, idx, n_new, rng, temperature=1.0):
-        """Autoregressive sampling: crop to block_size, take last-position logits, sample."""
+    def generate(self, idx, n_new, rng, temperature=1.0, top_k=None, top_p=None):
+        """Autoregressive sampling: crop to block_size, take last-position logits, sample.
+
+        temperature=0 is greedy (argmax); top_k / top_p truncate the distribution
+        (see tiny_transformer.sampling).
+        """
         idx = np.array(idx, dtype=np.int64)
         if idx.ndim == 1:
             idx = idx[None, :]
         for _ in range(n_new):
             ctx = idx[:, -self.config.block_size:]
-            logits = self.forward(ctx)[:, -1, :] / temperature
-            p = softmax(logits.astype(np.float64), axis=-1)
-            nxt = np.array([rng.choice(p.shape[-1], p=row) for row in p])
+            logits = self.forward(ctx)[:, -1, :]
+            nxt = sample(logits, rng, temperature=temperature, top_k=top_k, top_p=top_p)
             idx = np.concatenate([idx, nxt[:, None]], axis=1)
         return idx
 

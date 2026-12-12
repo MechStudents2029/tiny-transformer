@@ -22,7 +22,12 @@ Dependencies: `numpy` (runtime) and `pytest` (tests). That's it.
 | `tiny_transformer/gradcheck.py` | central-difference gradients, per-module and full-model checks |
 | `tiny_transformer/data.py` | Tiny Shakespeare downloader, char tokenizer, contiguous train/val split, random-window batches |
 | `tiny_transformer/baselines.py` | unigram and bigram cross-entropy baselines |
-| `scripts/` | `download_data.py`, `train.py`, `gradcheck_report.py` |
+| `tiny_transformer/sampling.py` | temperature, top-k and top-p (nucleus) truncation, inverse-CDF sampling, entropy |
+| `tiny_transformer/schedule.py` | linear warmup + cosine decay learning rate |
+| `tiny_transformer/checkpoint.py` | save/load weights + config + vocabulary in one pickle-free `.npz` |
+| `tiny_transformer/evaluate.py` | exact loss over a whole split (every non-overlapping window) |
+| `scripts/` | `download_data.py`, `train.py`, `generate.py`, `evaluate.py`, `gradcheck_report.py` |
+| `checkpoints/day2_shakespeare.npz` | the Day 2 model, float16 weights, 217 KB |
 
 ## Architecture
 
@@ -143,6 +148,11 @@ pytest -q                                  # offline, ~3 s
 python scripts/gradcheck_report.py         # per-layer and full-model gradient errors
 python scripts/download_data.py            # Tiny Shakespeare, ~1.1 MB, into ./data (gitignored)
 python scripts/train.py --steps 3000 --eval-every 500 --json runs/day1.json
+
+# Day 2: generate from the committed checkpoint (no training or data needed)
+python scripts/generate.py checkpoints/day2_shakespeare.npz --prompt "ROMEO:" --temperature 0.8 --top-k 20
+python scripts/generate.py checkpoints/day2_shakespeare.npz --temperature 0     # greedy
+python scripts/evaluate.py checkpoints/day2_shakespeare.npz                    # full val split loss
 ```
 
 ## Measured results
@@ -223,19 +233,158 @@ at thy husblreel, make me; who
 It has learned the format (speaker names in caps followed by a colon, line
 lengths, punctuation) and many real words; the sentences don't mean anything yet.
 
+### Day 2: a longer run, a checkpoint, and sampling
+
+Measured on Dec 12, 2026, same machine and environment as Day 1. Raw output:
+[`results/day2_shakespeare.log`](results/day2_shakespeare.log) and
+[`.json`](results/day2_shakespeare.json); samples in
+[`results/day2_samples.log`](results/day2_samples.log).
+
+```bash
+python scripts/train.py --steps 10000 --eval-every 1000 --warmup 200 --lr 3e-3 --min-lr-ratio 0.1 \
+    --temperatures 0,0.5,0.8,1.0 --checkpoint checkpoints/day2_shakespeare.npz \
+    --json results/day2_shakespeare.json
+```
+
+Same model as Day 1 (2 layers, 4 heads, C = 64, T = 64, **112,577 parameters**,
+float32, seed 0, batch 32 × 64) and the same 20 evaluation batches, so the rows
+are directly comparable. Only the length changes: **10,000 steps** (3.3× Day 1)
+with 200 warmup steps and cosine decay from 3e-3 to 3e-4. Training took
+**493.1 s** on CPU (49.3 ms/step including evaluations).
+
+| step | 0 | 1000 | 2000 | 3000 | 4000 | 5000 | 6000 | 7000 | 8000 | 9000 | 10000 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| train loss | 4.1885 | 1.7452 | 1.5947 | 1.5384 | 1.4869 | 1.4564 | 1.4343 | 1.4051 | 1.3866 | 1.3742 | 1.3685 |
+| val loss | 4.1874 | 1.9226 | 1.7905 | 1.7354 | 1.6939 | 1.6706 | 1.6498 | 1.6222 | 1.6078 | 1.6089 | **1.6020** |
+
+| predictor | val loss (nats/char) |
+|---|---|
+| bigram | 2.4819 |
+| Day 1, 3000 steps (20-batch estimate) | 1.7255 |
+| **Day 2, 10,000 steps (20-batch estimate)** | **1.6020** |
+| Day 2, 10,000 steps, **entire** validation split (1,742 windows × 64 chars) | 1.6001 |
+| Day 2 checkpoint reloaded with float16 weights (`scripts/evaluate.py`) | 1.6000 |
+
+What changed: val loss dropped by 0.12 nats/char against Day 1 (1.7255 →
+1.6020), and the 20-batch estimate agrees with the full-split number to 0.002.
+At step 3000 the Day 2 run is slightly *worse* than Day 1's final number (1.7354
+vs 1.7255): with a 10,000-step cosine its learning rate is still 2.5e-3 there,
+while Day 1 had already decayed to 3e-4. The second half of the run, as the
+rate falls from 1.7e-3 to 3e-4, still takes val loss down by 0.069. The train–val gap widened to 0.23 (from 0.19), and val
+loss moved only 0.006 over the last 2000 steps, so this model size is close to
+done; more steps alone will not buy much.
+
+The checkpoint stores the weights as float16 plus the config and the 65-character
+vocabulary in one `.npz` (217,036 bytes, no pickle, so it can be parsed from
+JavaScript for the Day 4 browser demo). Rounding to float16 changed the full
+validation loss by less than 0.0001.
+
+**Samples from the checkpoint.** Prompt `ROMEO:`, seed 0, 200 new characters,
+unedited (`scripts/generate.py ... --show-entropy`). "Entropy" is the mean
+entropy in nats of the distribution actually sampled from at each step.
+
+Temperature 0 (greedy), entropy 0: it falls into a loop within two lines.
+
+```
+ROMEO:
+What she was the seas that shall be so should be
+The seat of the seat of the seat of the seats of the seas
+That thou shalt be so be so be so should be
+The strength to the seat of the seat of the seas
+```
+
+Temperature 0.5, entropy 0.82:
+
+```
+ROMEO:
+Ha' then thou comest thou, the could since of the did country
+The world the world of the world.
+
+QUEEN ELIZABETH:
+I am dispatience, or thou so long the sensel of your sons,
+That the statued of your l
+```
+
+Temperature 0.8 with top-k 20 and top-p 0.95, entropy 1.00:
+
+```
+ROMEO:
+Ha! who woe, thou hast thou shalt country,
+Is not for for a carents and whereof.
+
+POMPEY:
+Yet, as they do temper think it shall be the strength
+Was than every herself, if he sire, and counterfell to 
+```
+
+Temperature 1.0, no truncation, entropy 1.35:
+
+```
+ROMEO:
+Ha! who, takes you all thyself and love,
+Shame as excellenance himself:
+You's is not substrayst with thee was ardennes
+Into frienderer'd withal was take his senses.
+
+ROMEO:
+Whose that alone monur tru
+```
+
+Temperature 1.5, entropy 1.78: invented words ("gyzion", "espijesty", "MERSET").
+
+All eight settings are in `results/day2_samples.log`. Same weights, only the
+sampler changes: low temperature gives real words in loops, high temperature
+gives variety and misspellings, and truncation (top-k / top-p) cuts the
+low-probability tail that causes most misspellings while keeping most of the
+variety. The training-run samples in the JSON use the float32 weights before
+saving, so the T = 0.8 and T = 1.0 samples there match these for the first
+40–100 characters and then diverge, presumably where float16 rounding shifts
+a probability across the random draw.
+
+## Sampling
+
+At each step the model gives logits `z` over the 65 characters. Generation
+turns them into one character:
+
+- **Temperature** `p_i ∝ exp(z_i / T)`. It scales every log-probability gap by
+  `1/T`. With `β = 1/T`, the entropy satisfies `dH/dβ = −β · Var_p(z) ≤ 0`, so
+  entropy rises monotonically with `T`: 0 at `T → 0` (argmax; `T = 0` is
+  implemented as exact greedy decoding) and `ln 65 = 4.17` nats at `T → ∞`
+  (uniform). The measured entropies above (0 → 0.82 → 1.35 → 1.78) show it.
+- **Top-k**: keep the `k` largest logits, renormalise. Ratios among the kept
+  tokens stay the same. Fixed `k` is too loose when the model is confident and
+  too tight when it is not.
+- **Top-p (nucleus)**: sort, keep the smallest prefix whose mass reaches `p`,
+  renormalise. The kept set grows and shrinks with the model's uncertainty.
+  The top token is always kept.
+- Order: temperature, then top-k, then top-p. The draw is an inverse CDF
+  (`u ~ U(0,1)`, first index with cumulative probability > `u`), clamped so
+  round-off can never pick a removed token.
+
+## Learning-rate schedule
+
+`η = η_max (t+1)/W` for the first `W` steps, then
+`η = η_max (r + (1−r) · ½(1 + cos πt))` with `t` going from 0 to 1 over the
+remaining steps and floor `r = 0.1`. Warmup protects the first updates, when
+Adam's second-moment estimate rests on only a few gradients. The cosine keeps
+the rate near its peak for a long time, then lowers it smoothly. Late in
+training the loss is limited by gradient noise, and a smaller step settles
+lower.
+
 ## Limitations
 
-- CPU NumPy only, single process: ~44 ms per step at this size, so models stay small.
-- One training run, one seed; no checkpoints yet, and the sample is from the final weights.
+- CPU NumPy only, single process: ~44–49 ms per step at this size, so models stay small.
+- One training run per day, one seed; the checkpoint is the final weights, not the best-val ones.
 - Character-level tokens only (65-symbol vocabulary), no BPE.
 - No dropout, no KV cache for generation (each new character re-runs the full context).
-- Validation loss is estimated on 20 random windows, not the full validation split.
+- The loss curve uses 20 random windows; only the final number is also computed on the full validation split.
 
 ## Roadmap
 
-- **Day 1 (this):** model core, hand-written backprop for every layer, gradient
+- **Day 1:** model core, hand-written backprop for every layer, gradient
   checks, Adam, a short CPU training run with baselines.
-- **Day 2:** train longer, sampling with temperature and top-k, save/load checkpoints.
+- **Day 2 (this):** 10k-step run (val 1.6020), temperature / top-k / top-p sampling,
+  warmup + cosine schedule, float16 `.npz` checkpoints, `generate.py` / `evaluate.py`.
 - **Day 3:** export attention maps per layer/head for visualisation.
 - **Day 4:** in-browser demo on Vercel that generates text and shows the attention heads.
 
