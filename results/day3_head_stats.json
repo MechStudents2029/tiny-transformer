@@ -1,0 +1,207 @@
+{
+ "checkpoint": "checkpoints/day2_shakespeare.npz",
+ "windows": 1742,
+ "block_size": 64,
+ "query_rows": 109746,
+ "seconds": 2.19,
+ "python": "3.13.5",
+ "numpy": "2.5.5",
+ "heads": [
+  [
+   {
+    "layer": 0,
+    "head": 0,
+    "entropy": 1.24188,
+    "entropy_norm": 0.41028,
+    "distance": 2.5653,
+    "distance_uniform": 16.0,
+    "max_weight": 0.55689,
+    "self": 0.08171,
+    "self_uniform": 0.05943,
+    "prev": 0.15141,
+    "prev_uniform": 0.05943,
+    "first": 0.02846,
+    "first_uniform": 0.05943,
+    "same_char": 0.04281,
+    "same_char_uniform": 0.0479,
+    "whitespace": 0.33584,
+    "whitespace_uniform": 0.18996,
+    "after_whitespace": 0.15568,
+    "after_whitespace_uniform": 0.17864,
+    "labels": [
+     "no clear pattern"
+    ]
+   },
+   {
+    "layer": 0,
+    "head": 1,
+    "entropy": 1.41856,
+    "entropy_norm": 0.46477,
+    "distance": 3.24375,
+    "distance_uniform": 16.0,
+    "max_weight": 0.50019,
+    "self": 0.06929,
+    "self_uniform": 0.05943,
+    "prev": 0.18374,
+    "prev_uniform": 0.05943,
+    "first": 0.03118,
+    "first_uniform": 0.05943,
+    "same_char": 0.02563,
+    "same_char_uniform": 0.0479,
+    "whitespace": 0.31549,
+    "whitespace_uniform": 0.18996,
+    "after_whitespace": 0.18051,
+    "after_whitespace_uniform": 0.17864,
+    "labels": [
+     "no clear pattern"
+    ]
+   },
+   {
+    "layer": 0,
+    "head": 2,
+    "entropy": 0.34743,
+    "entropy_norm": 0.11471,
+    "distance": 1.05725,
+    "distance_uniform": 16.0,
+    "max_weight": 0.91104,
+    "self": 0.07674,
+    "self_uniform": 0.05943,
+    "prev": 0.88754,
+    "prev_uniform": 0.05943,
+    "first": 0.01587,
+    "first_uniform": 0.05943,
+    "same_char": 0.02362,
+    "same_char_uniform": 0.0479,
+    "whitespace": 0.19693,
+    "whitespace_uniform": 0.18996,
+    "after_whitespace": 0.1892,
+    "after_whitespace_uniform": 0.17864,
+    "labels": [
+     "previous character (0.89)"
+    ]
+   },
+   {
+    "layer": 0,
+    "head": 3,
+    "entropy": 0.78436,
+    "entropy_norm": 0.26135,
+    "distance": 2.29681,
+    "distance_uniform": 16.0,
+    "max_weight": 0.71877,
+    "self": 0.01503,
+    "self_uniform": 0.05943,
+    "prev": 0.24657,
+    "prev_uniform": 0.05943,
+    "first": 0.02657,
+    "first_uniform": 0.05943,
+    "same_char": 0.02598,
+    "same_char_uniform": 0.0479,
+    "whitespace": 0.23547,
+    "whitespace_uniform": 0.18996,
+    "after_whitespace": 0.19263,
+    "after_whitespace_uniform": 0.17864,
+    "labels": [
+     "no clear pattern"
+    ]
+   }
+  ],
+  [
+   {
+    "layer": 1,
+    "head": 0,
+    "entropy": 1.85084,
+    "entropy_norm": 0.59143,
+    "distance": 5.6159,
+    "distance_uniform": 16.0,
+    "max_weight": 0.42493,
+    "self": 0.11578,
+    "self_uniform": 0.05943,
+    "prev": 0.15269,
+    "prev_uniform": 0.05943,
+    "first": 0.03644,
+    "first_uniform": 0.05943,
+    "same_char": 0.02881,
+    "same_char_uniform": 0.0479,
+    "whitespace": 0.13921,
+    "whitespace_uniform": 0.18996,
+    "after_whitespace": 0.17823,
+    "after_whitespace_uniform": 0.17864,
+    "labels": [
+     "no clear pattern"
+    ]
+   },
+   {
+    "layer": 1,
+    "head": 1,
+    "entropy": 1.78116,
+    "entropy_norm": 0.57017,
+    "distance": 7.24245,
+    "distance_uniform": 16.0,
+    "max_weight": 0.45397,
+    "self": 0.11327,
+    "self_uniform": 0.05943,
+    "prev": 0.12824,
+    "prev_uniform": 0.05943,
+    "first": 0.05035,
+    "first_uniform": 0.05943,
+    "same_char": 0.0265,
+    "same_char_uniform": 0.0479,
+    "whitespace": 0.21639,
+    "whitespace_uniform": 0.18996,
+    "after_whitespace": 0.38081,
+    "after_whitespace_uniform": 0.17864,
+    "labels": [
+     "word starts (0.38 vs 0.18 uniform)"
+    ]
+   },
+   {
+    "layer": 1,
+    "head": 2,
+    "entropy": 1.55951,
+    "entropy_norm": 0.49491,
+    "distance": 5.03733,
+    "distance_uniform": 16.0,
+    "max_weight": 0.50428,
+    "self": 0.20781,
+    "self_uniform": 0.05943,
+    "prev": 0.19711,
+    "prev_uniform": 0.05943,
+    "first": 0.02645,
+    "first_uniform": 0.05943,
+    "same_char": 0.06538,
+    "same_char_uniform": 0.0479,
+    "whitespace": 0.38556,
+    "whitespace_uniform": 0.18996,
+    "after_whitespace": 0.14478,
+    "after_whitespace_uniform": 0.17864,
+    "labels": [
+     "whitespace (0.39 vs 0.19 uniform)"
+    ]
+   },
+   {
+    "layer": 1,
+    "head": 3,
+    "entropy": 1.70622,
+    "entropy_norm": 0.5472,
+    "distance": 4.95512,
+    "distance_uniform": 16.0,
+    "max_weight": 0.46234,
+    "self": 0.16295,
+    "self_uniform": 0.05943,
+    "prev": 0.16901,
+    "prev_uniform": 0.05943,
+    "first": 0.03326,
+    "first_uniform": 0.05943,
+    "same_char": 0.03729,
+    "same_char_uniform": 0.0479,
+    "whitespace": 0.22032,
+    "whitespace_uniform": 0.18996,
+    "after_whitespace": 0.16729,
+    "after_whitespace_uniform": 0.17864,
+    "labels": [
+     "no clear pattern"
+    ]
+   }
+  ]
+ ]
+}

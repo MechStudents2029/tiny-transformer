@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tiny-transformer"
-version = "0.2.0"
+version = "0.3.0"
 description = "A decoder-only transformer from scratch in NumPy, with hand-written backprop and gradient checks"
 readme = "README.md"
 license = { text = "MIT" }
@@ -14,6 +14,7 @@ dependencies = ["numpy>=1.23"]
 
 [project.optional-dependencies]
 test = ["pytest>=7"]
+viz = ["matplotlib>=3.5"]
 
 [tool.setuptools]
 packages = ["tiny_transformer"]

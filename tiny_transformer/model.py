@@ -60,7 +60,10 @@ class TinyTransformer(Module):
     def num_params(self):
         return sum(p.size for _, p, _ in self.named_parameters())
 
-    def forward(self, idx):
+    def forward(self, idx, return_attn=False):
+        """Logits (B, T, V). With return_attn=True, returns (logits, attn) where attn is a
+        list with one (B, H, T, T) array of attention probabilities per layer (copies, so a
+        later forward pass does not overwrite them). The logits are the same either way."""
         B, T = idx.shape
         assert T <= self.config.block_size, f"sequence length {T} > block_size"
         x = self.tok.forward(idx)
@@ -70,7 +73,10 @@ class TinyTransformer(Module):
             x = x + self.pe[:T]
         for blk in self.blocks:
             x = blk.forward(x)
-        return self.head.forward(self.ln_f.forward(x))
+        logits = self.head.forward(self.ln_f.forward(x))
+        if return_attn:
+            return logits, [blk.attn.att.copy() for blk in self.blocks]
+        return logits
 
     def backward(self, dlogits):
         dx = self.ln_f.backward(self.head.backward(dlogits))
@@ -85,7 +91,10 @@ class TinyTransformer(Module):
         return cross_entropy(self.forward(idx), targets)
 
     def attention_maps(self):
-        """Per-layer attention probabilities from the last forward: list of (B, H, T, T)."""
+        """Per-layer attention probabilities from the last forward: list of (B, H, T, T).
+
+        These are views of the layer caches and change on the next forward; use
+        forward(idx, return_attn=True) to get copies."""
         return [b.attn.att for b in self.blocks]
 
     def generate(self, idx, n_new, rng, temperature=1.0, top_k=None, top_p=None):

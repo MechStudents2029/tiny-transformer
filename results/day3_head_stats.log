@@ -1,0 +1,15 @@
+checkpoints/day2_shakespeare.npz: 1742 validation windows x 64 chars (109,746 query rows averaged), 2.2 s
+
+| head | entropy (nats) | entropy / ln(i+1) | mean look-back | max weight | self | prev char | first pos | same char | whitespace | word start | label |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| L0H0 | 1.242 | 0.410 | 2.57 | 0.557 | 0.082 | 0.151 | 0.028 | 0.043 | 0.336 | 0.156 | no clear pattern |
+| L0H1 | 1.419 | 0.465 | 3.24 | 0.500 | 0.069 | 0.184 | 0.031 | 0.026 | 0.315 | 0.181 | no clear pattern |
+| L0H2 | 0.347 | 0.115 | 1.06 | 0.911 | 0.077 | 0.888 | 0.016 | 0.024 | 0.197 | 0.189 | previous character (0.89) |
+| L0H3 | 0.784 | 0.261 | 2.30 | 0.719 | 0.015 | 0.247 | 0.027 | 0.026 | 0.235 | 0.193 | no clear pattern |
+| L1H0 | 1.851 | 0.591 | 5.62 | 0.425 | 0.116 | 0.153 | 0.036 | 0.029 | 0.139 | 0.178 | no clear pattern |
+| L1H1 | 1.781 | 0.570 | 7.24 | 0.454 | 0.113 | 0.128 | 0.050 | 0.027 | 0.216 | 0.381 | word starts (0.38 vs 0.18 uniform) |
+| L1H2 | 1.560 | 0.495 | 5.04 | 0.504 | 0.208 | 0.197 | 0.026 | 0.065 | 0.386 | 0.145 | whitespace (0.39 vs 0.19 uniform) |
+| L1H3 | 1.706 | 0.547 | 4.96 | 0.462 | 0.163 | 0.169 | 0.033 | 0.037 | 0.220 | 0.167 | no clear pattern |
+| uniform | – | 1.000 | 16.00 | – | 0.059 | 0.059 | 0.059 | 0.048 | 0.190 | 0.179 | (reference) |
+
+wrote results/day3_head_stats.json
