@@ -29,3 +29,27 @@ jobs:
         run: |
           python scripts/generate.py checkpoints/day2_shakespeare.npz --n 120 --temperature 0
           python scripts/generate.py checkpoints/day2_shakespeare.npz --n 120 --temperature 0.8 --top-k 20 --top-p 0.95 --show-entropy
+      - name: Export attention maps and compare with the committed demo file
+        run: |
+          python scripts/export_attention.py checkpoints/day2_shakespeare.npz --json /tmp/attn.json --no-png \
+            --stats results/day3_head_stats.json
+          python - <<'PY'
+          import json
+          new = json.load(open("/tmp/attn.json"))
+          old = json.load(open("results/day3_attention.json"))
+          assert {k: v for k, v in new.items() if k != "prompts"} == {k: v for k, v in old.items() if k != "prompts"}
+          worst = max(abs(a - b)
+                      for pn, po in zip(new["prompts"], old["prompts"])
+                      for ln, lo in zip(pn["maps"], po["maps"])
+                      for hn, ho in zip(ln, lo)
+                      for rn, ro in zip(hn, ho)
+                      for a, b in zip(rn, ro))
+          print(f"max difference vs committed maps: {worst} / {new['scale']}")
+          assert worst <= 1, worst
+          PY
+      - name: Render attention heatmaps (optional matplotlib extra)
+        if: matrix.python-version == '3.12'
+        run: |
+          pip install -e ".[viz]"
+          python scripts/export_attention.py checkpoints/day2_shakespeare.npz --json /tmp/attn.json --png-dir /tmp/attention
+          test -s /tmp/attention/prompt0.png
