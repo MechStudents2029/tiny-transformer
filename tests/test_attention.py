@@ -207,3 +207,23 @@ def test_unclear_head_is_reported_as_such():
          "whitespace": 0.3, "whitespace_uniform": 0.2, "after_whitespace": 0.2,
          "after_whitespace_uniform": 0.18, "entropy_norm": 0.5}
     assert describe_head(s) == ["no clear pattern"]
+
+
+def test_offset_profile_and_offset_label():
+    from tiny_transformer.attention import offset_profile
+    T = 8
+    two_back = np.zeros((T, T))
+    two_back[0, 0] = 1
+    two_back[1, 0] = 1
+    two_back[np.arange(2, T), np.arange(T - 2)] = 1
+    P = np.stack([_prev(T), two_back, _uniform(T)])[None]
+    prof = offset_profile(P, max_offset=3)
+    assert prof.shape == (3, 4)
+    np.testing.assert_allclose(prof[0], [0, 1, 0, 0])
+    np.testing.assert_allclose(prof[1], [0, 1 / 7, 1, 0])          # row 1 can only reach 1 back
+    i = np.arange(1, T)
+    np.testing.assert_allclose(prof[2, 0], (1 / (i + 1)).mean())
+    s = {"prev": 1 / 7, "self": 0, "first": 1 / 7, "same_char": 0, "same_char_uniform": 0.05,
+         "whitespace": 0, "whitespace_uniform": 0.2, "after_whitespace": 0,
+         "after_whitespace_uniform": 0.2, "entropy_norm": 0.0, "offsets": prof[1].tolist()}
+    assert describe_head(s) == ["2 characters back (1.00)"]

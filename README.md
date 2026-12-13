@@ -30,7 +30,7 @@ is optional, only for the Day 3 attention heatmap PNGs.)
 | `tiny_transformer/attention.py` | per-head attention statistics (entropy, look-back, mass on self / previous / same / whitespace characters vs a uniform baseline), threshold-based head labels, compact JSON export of maps |
 | `scripts/` | `download_data.py`, `train.py`, `generate.py`, `evaluate.py`, `gradcheck_report.py`, `head_stats.py`, `export_attention.py` |
 | `checkpoints/day2_shakespeare.npz` | the Day 2 model, float16 weights, 217 KB |
-| `results/day3_attention.json` | per-layer, per-head attention maps for 3 prompts + measured head stats, 80 KB (input for the Day 4 demo) |
+| `results/day3_attention.json` | per-layer, per-head attention maps for 3 prompts + measured head stats, 81 KB (input for the Day 4 demo) |
 
 ## Architecture
 
@@ -369,7 +369,7 @@ compared with what uniform causal attention would give on the same rows.
 | L0H0 | 1.242 | 2.57 | 0.151 | 0.336 | 0.156 | no clear pattern |
 | L0H1 | 1.419 | 3.24 | 0.184 | 0.315 | 0.181 | no clear pattern |
 | L0H2 | 0.347 | 1.06 | **0.888** | 0.197 | 0.189 | previous character |
-| L0H3 | 0.784 | 2.30 | 0.247 | 0.235 | 0.193 | no clear pattern |
+| L0H3 | 0.784 | 2.30 | 0.247 | 0.235 | 0.193 | 2 characters back (0.652 on `i − 2`) |
 | L1H0 | 1.851 | 5.62 | 0.153 | 0.139 | 0.178 | no clear pattern |
 | L1H1 | 1.781 | 7.24 | 0.128 | 0.216 | **0.381** | word starts |
 | L1H2 | 1.560 | 5.04 | 0.197 | **0.386** | 0.145 | whitespace |
@@ -377,15 +377,16 @@ compared with what uniform causal attention would give on the same rows.
 | uniform attention | – | 16.00 | 0.059 | 0.190 | 0.179 | reference |
 
 What the numbers say: one head (L0H2) is a clean previous-character head, 0.888
-of its weight on `i − 1`. Layer 0 is local (look-back 1.06–3.24 characters);
+of its weight on `i − 1`, and the offset profile in the doc shows L0H3 puts 0.652
+on `i − 2`. Layer 0 is local (look-back 1.06–3.24 characters);
 layer 1 is broader (entropy 1.56–1.85 nats) and looks 5–7 characters back, with
 one head on word starts (2.13× uniform) and one on spaces/newlines (2.03×
-uniform). Four of the eight heads have no clear pattern under these
+uniform). Three of the eight heads have no clear pattern under these
 statistics. No head acts as a first-position sink (0.016–0.050 vs 0.059
 uniform) and none copies earlier occurrences of the same character.
 
 `scripts/export_attention.py` writes the maps for three prompts to
-[`results/day3_attention.json`](results/day3_attention.json) (80,113 bytes:
+[`results/day3_attention.json`](results/day3_attention.json) (80,784 bytes:
 causal rows only, weights as integers in thousandths) and one heatmap per
 prompt to `docs/attention/`:
 

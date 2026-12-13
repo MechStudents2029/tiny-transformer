@@ -3,7 +3,7 @@
  "windows": 1742,
  "block_size": 64,
  "query_rows": 109746,
- "seconds": 2.19,
+ "seconds": 2.68,
  "python": "3.13.5",
  "numpy": "2.5.5",
  "heads": [
@@ -28,6 +28,17 @@
     "whitespace_uniform": 0.18996,
     "after_whitespace": 0.15568,
     "after_whitespace_uniform": 0.17864,
+    "offsets": [
+     0.08171,
+     0.15141,
+     0.29772,
+     0.32973,
+     0.10567,
+     0.01795,
+     0.00572,
+     0.00469,
+     0.00567
+    ],
     "labels": [
      "no clear pattern"
     ]
@@ -52,6 +63,17 @@
     "whitespace_uniform": 0.18996,
     "after_whitespace": 0.18051,
     "after_whitespace_uniform": 0.17864,
+    "offsets": [
+     0.06929,
+     0.18374,
+     0.29372,
+     0.25714,
+     0.092,
+     0.02765,
+     0.01332,
+     0.01208,
+     0.01339
+    ],
     "labels": [
      "no clear pattern"
     ]
@@ -76,6 +98,17 @@
     "whitespace_uniform": 0.18996,
     "after_whitespace": 0.1892,
     "after_whitespace_uniform": 0.17864,
+    "offsets": [
+     0.07674,
+     0.88754,
+     0.02533,
+     8e-05,
+     2e-05,
+     0.00024,
+     0.00161,
+     0.00206,
+     9e-05
+    ],
     "labels": [
      "previous character (0.89)"
     ]
@@ -100,8 +133,19 @@
     "whitespace_uniform": 0.18996,
     "after_whitespace": 0.19263,
     "after_whitespace_uniform": 0.17864,
+    "offsets": [
+     0.01503,
+     0.24657,
+     0.65187,
+     0.06237,
+     0.00127,
+     0.00036,
+     0.00094,
+     0.00271,
+     0.00368
+    ],
     "labels": [
-     "no clear pattern"
+     "2 characters back (0.65)"
     ]
    }
   ],
@@ -126,6 +170,17 @@
     "whitespace_uniform": 0.18996,
     "after_whitespace": 0.17823,
     "after_whitespace_uniform": 0.17864,
+    "offsets": [
+     0.11578,
+     0.15269,
+     0.15218,
+     0.10518,
+     0.07907,
+     0.06463,
+     0.05543,
+     0.04793,
+     0.04155
+    ],
     "labels": [
      "no clear pattern"
     ]
@@ -150,6 +205,17 @@
     "whitespace_uniform": 0.18996,
     "after_whitespace": 0.38081,
     "after_whitespace_uniform": 0.17864,
+    "offsets": [
+     0.11327,
+     0.12824,
+     0.09804,
+     0.08391,
+     0.07083,
+     0.06245,
+     0.05769,
+     0.05155,
+     0.04621
+    ],
     "labels": [
      "word starts (0.38 vs 0.18 uniform)"
     ]
@@ -174,6 +240,17 @@
     "whitespace_uniform": 0.18996,
     "after_whitespace": 0.14478,
     "after_whitespace_uniform": 0.17864,
+    "offsets": [
+     0.20781,
+     0.19711,
+     0.11297,
+     0.07254,
+     0.05848,
+     0.05146,
+     0.04573,
+     0.03866,
+     0.03422
+    ],
     "labels": [
      "whitespace (0.39 vs 0.19 uniform)"
     ]
@@ -198,6 +275,17 @@
     "whitespace_uniform": 0.18996,
     "after_whitespace": 0.16729,
     "after_whitespace_uniform": 0.17864,
+    "offsets": [
+     0.16295,
+     0.16901,
+     0.14609,
+     0.10855,
+     0.06767,
+     0.05309,
+     0.0473,
+     0.04365,
+     0.03651
+    ],
     "labels": [
      "no clear pattern"
     ]

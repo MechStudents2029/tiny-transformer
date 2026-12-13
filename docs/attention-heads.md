@@ -74,7 +74,8 @@ are spaces or newlines).
 
 Labels are assigned by `describe_head` with fixed thresholds, never by eye:
 
-- a fixed position (self, previous char, first position) gets a label if its mass is ≥ 0.5;
+- a fixed position (self, previous char, first position, or `d ≥ 2`
+  characters back from the offset profile below) gets a label if its mass is ≥ 0.5;
 - a character class (same char, whitespace, word start) gets a label if its
   mass is ≥ 0.3 **and** at least 2× its uniform baseline;
 - normalised entropy ≥ 0.8 is labelled broad / near-uniform;
@@ -89,7 +90,7 @@ The thresholds are a choice; the full table is given so other cut-offs can be ap
 | L0H0 | 1.242 | 0.410 | 2.57 | 0.557 | 0.082 | 0.151 | 0.028 | 0.043 | 0.336 | 0.156 | no clear pattern |
 | L0H1 | 1.419 | 0.465 | 3.24 | 0.500 | 0.069 | 0.184 | 0.031 | 0.026 | 0.315 | 0.181 | no clear pattern |
 | L0H2 | 0.347 | 0.115 | 1.06 | 0.911 | 0.077 | 0.888 | 0.016 | 0.024 | 0.197 | 0.189 | previous character (0.89) |
-| L0H3 | 0.784 | 0.261 | 2.30 | 0.719 | 0.015 | 0.247 | 0.027 | 0.026 | 0.235 | 0.193 | no clear pattern |
+| L0H3 | 0.784 | 0.261 | 2.30 | 0.719 | 0.015 | 0.247 | 0.027 | 0.026 | 0.235 | 0.193 | 2 characters back (0.65) |
 | L1H0 | 1.851 | 0.591 | 5.62 | 0.425 | 0.116 | 0.153 | 0.036 | 0.029 | 0.139 | 0.178 | no clear pattern |
 | L1H1 | 1.781 | 0.570 | 7.24 | 0.454 | 0.113 | 0.128 | 0.050 | 0.027 | 0.216 | 0.381 | word starts (0.38 vs 0.18 uniform) |
 | L1H2 | 1.560 | 0.495 | 5.04 | 0.504 | 0.208 | 0.197 | 0.026 | 0.065 | 0.386 | 0.145 | whitespace (0.39 vs 0.19 uniform) |
@@ -108,12 +109,15 @@ Only what the table supports:
   1.06 and 3.24 characters, against 16.0 for uniform attention over a window
   of 64.
 - **L0H0 and L0H1** lean towards whitespace (0.336 and 0.315 vs 0.190
-  uniform, 1.77× and 1.66×) but stay under the 2× rule, and nothing else
-  stands out: no clear pattern.
-- **L0H3** is peaked (max weight 0.719, normalised entropy 0.261) and short
-  range (2.30 characters), but its weight is not on any of the measured key
-  sets: self 0.015 (the lowest of all heads), previous character 0.247. These
-  statistics don't say where it looks, so it is listed as no clear pattern.
+  uniform, 1.77× and 1.66×) but stay under the 2× rule. The offset profile
+  shows they spread over 2–3 characters back (0.627 and 0.551 on `i − 2` and
+  `i − 3` combined) without a single offset reaching 0.5: no clear pattern.
+- **L0H3 looks two characters back.** It is peaked (max weight 0.719,
+  normalised entropy 0.261), and the first table alone doesn't say where:
+  self 0.015 (the lowest of all heads), previous character 0.247. The offset
+  profile below does: 0.652 of its weight is on position `i − 2`, 12.5× the
+  uniform 0.052. Together with L0H2 (`i − 1`), layer 0 has one head for each of
+  the two preceding characters.
 - **Layer 1 is broader and looks further back.** Its heads have higher
   entropy (1.560–1.851 nats vs 0.347–1.419 in layer 0) and mean look-back
   4.96–7.24 characters.
@@ -127,6 +131,32 @@ Only what the table supports:
   is 0.016–0.050 for every head, *below* the uniform 0.059.
 - **No head copies earlier occurrences of the same character**: the largest
   same-character mass is 0.065 (L1H2) against 0.048 uniform.
+
+## Offset profile
+
+`offset_profile` averages `P[i, i − d]`, the weight on the key exactly `d`
+characters back, over every query row where that key exists (`i ≥ max(d, 1)`).
+It refines "mean look-back", which can't tell a head that always looks 2 back
+from one that splits its weight between 1 and 3 back. Same 1,742 windows:
+
+| head | d=0 | d=1 | d=2 | d=3 | d=4 | d=5 | d=6 | d=7 | d=8 |
+|---|---|---|---|---|---|---|---|---|---|
+| L0H0 | 0.082 | 0.151 | 0.298 | 0.330 | 0.106 | 0.018 | 0.006 | 0.005 | 0.006 |
+| L0H1 | 0.069 | 0.184 | 0.294 | 0.257 | 0.092 | 0.028 | 0.013 | 0.012 | 0.013 |
+| L0H2 | 0.077 | **0.888** | 0.025 | 0.000 | 0.000 | 0.000 | 0.002 | 0.002 | 0.000 |
+| L0H3 | 0.015 | 0.247 | **0.652** | 0.062 | 0.001 | 0.000 | 0.001 | 0.003 | 0.004 |
+| L1H0 | 0.116 | 0.153 | 0.152 | 0.105 | 0.079 | 0.065 | 0.055 | 0.048 | 0.042 |
+| L1H1 | 0.113 | 0.128 | 0.098 | 0.084 | 0.071 | 0.062 | 0.058 | 0.052 | 0.046 |
+| L1H2 | 0.208 | 0.197 | 0.113 | 0.073 | 0.058 | 0.051 | 0.046 | 0.039 | 0.034 |
+| L1H3 | 0.163 | 0.169 | 0.146 | 0.109 | 0.068 | 0.053 | 0.047 | 0.044 | 0.037 |
+| uniform | 0.059 | 0.059 | 0.052 | 0.048 | 0.044 | 0.042 | 0.040 | 0.038 | 0.036 |
+
+Layer 0 puts almost nothing beyond 4 characters back (every layer-0 head has
+≤ 0.028 at each of `d = 5..8`). Layer 1's profiles decay slowly: at `d = 8` they
+are still 0.034–0.046, about the uniform 0.036, so a large share of their
+weight sits further back. That is why their mean look-back is 5–7 characters;
+for L1H1 and L1H2 the first table shows where much of it goes (word starts and
+whitespace).
 
 Caveats: one checkpoint, one seed, character-level text; windows start at
 arbitrary characters, so early rows see little context (every row `i ≥ 1` is

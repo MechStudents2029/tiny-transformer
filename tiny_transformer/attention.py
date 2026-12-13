@@ -40,6 +40,20 @@ def mean_distance(P):
     return (P * np.maximum(dist, 0)).sum(axis=-1)
 
 
+def offset_profile(P, max_offset=8):
+    """Mean weight on the key exactly d characters back, for d = 0..max_offset.
+
+    P: (N, H, T, T). For each d the mean is over sequences and query rows i >= max(d, 1)
+    (rows where key i - d exists). Returns (H, max_offset + 1).
+    """
+    N, H, T, _ = P.shape
+    prof = np.zeros((H, max_offset + 1))
+    for d in range(max_offset + 1):
+        i = np.arange(max(d, 1), T)
+        prof[:, d] = P[:, :, i, i - d].mean(axis=(0, 2))
+    return prof
+
+
 def mass_on(P, keys):
     """Weight each row puts on a set of keys.
 
@@ -115,12 +129,18 @@ def head_stats(attn, ids, chars):
 
 
 def describe_head(s):
-    """Labels a head only from its measured statistics (see the thresholds above)."""
+    """Labels a head only from its measured statistics (see the thresholds above).
+
+    If s has an "offsets" list (offset_profile for this head), a fixed offset d >= 2
+    with mean weight >= POSITION_THRESHOLD is labelled too."""
     labels = []
     for key, name in (("prev", "previous character"), ("self", "current character"),
                       ("first", "first position")):
         if s[key] >= POSITION_THRESHOLD:
             labels.append(f"{name} ({s[key]:.2f})")
+    for d, w in enumerate(s.get("offsets", [])):
+        if d >= 2 and w >= POSITION_THRESHOLD:   # d = 0, 1 are "self" and "prev" above
+            labels.append(f"{d} characters back ({w:.2f})")
     for key, name in (("same_char", "same character"), ("whitespace", "whitespace"),
                       ("after_whitespace", "word starts")):
         base = s[key + "_uniform"]

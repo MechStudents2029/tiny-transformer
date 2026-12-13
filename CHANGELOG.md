@@ -12,13 +12,16 @@
   "no clear pattern" when nothing clears a threshold); `export_maps` / `expand_map`.
 - `scripts/head_stats.py`: statistics over all 1,742 validation windows
   (`results/day3_head_stats.*`). `scripts/export_attention.py`: maps for three prompts
-  to `results/day3_attention.json` (80,113 bytes, format `tiny-transformer-attention/1`)
+  to `results/day3_attention.json` (80,784 bytes, format `tiny-transformer-attention/1`)
   and heatmaps to `docs/attention/*.png` when matplotlib is installed (optional extra `viz`).
 - `docs/attention-heads.md`: attention-map math, how the statistics are computed,
   measured table and observations. Measured on the Day 2 checkpoint: L0H2 puts 0.888 of
   its weight on the previous character; L1H1 0.381 on word starts (uniform 0.179);
   L1H2 0.386 on whitespace (uniform 0.190); the other five heads have no clear pattern
   under the thresholds.
+- `offset_profile`: mean weight on the key exactly `d` characters back. It shows L0H3
+  puts 0.652 on `i − 2` (uniform 0.052), so `describe_head` now also labels a fixed
+  offset `d ≥ 2` that reaches 0.5; three heads remain without a clear pattern.
 - Tests: 76 in total (12 new): rows sum to 1, zero above the diagonal, `return_attn`
   leaves logits unchanged and returns copies, export schema and rounding bound, stats
   on hand-built identity / previous / uniform maps and hand-checked key sets.
