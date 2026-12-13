@@ -387,8 +387,9 @@ uniform) and none copies earlier occurrences of the same character.
 
 `scripts/export_attention.py` writes the maps for three prompts to
 [`results/day3_attention.json`](results/day3_attention.json) (80,784 bytes:
-causal rows only, weights as integers in thousandths) and one heatmap per
-prompt to `docs/attention/`:
+causal rows only, weights as integers in thousandths; layout and a JavaScript
+decoder in [docs/attention-export-format.md](docs/attention-export-format.md))
+and one heatmap per prompt to `docs/attention/`:
 
 ![attention maps for the ROMEO prompt](docs/attention/prompt0.png)
 
