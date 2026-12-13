@@ -9,7 +9,8 @@ built to understand attention end to end. No PyTorch, no autograd: every
 layer's backward pass is derived by hand (below) and checked against central
 finite differences, layer by layer and for the whole model.
 
-Dependencies: `numpy` (runtime) and `pytest` (tests). That's it.
+Dependencies: `numpy` (runtime) and `pytest` (tests). That's it. (`matplotlib`
+is optional, only for the Day 3 attention heatmap PNGs.)
 
 ## What's in it
 
@@ -26,8 +27,10 @@ Dependencies: `numpy` (runtime) and `pytest` (tests). That's it.
 | `tiny_transformer/schedule.py` | linear warmup + cosine decay learning rate |
 | `tiny_transformer/checkpoint.py` | save/load weights + config + vocabulary in one pickle-free `.npz` |
 | `tiny_transformer/evaluate.py` | exact loss over a whole split (every non-overlapping window) |
-| `scripts/` | `download_data.py`, `train.py`, `generate.py`, `evaluate.py`, `gradcheck_report.py` |
+| `tiny_transformer/attention.py` | per-head attention statistics (entropy, look-back, mass on self / previous / same / whitespace characters vs a uniform baseline), threshold-based head labels, compact JSON export of maps |
+| `scripts/` | `download_data.py`, `train.py`, `generate.py`, `evaluate.py`, `gradcheck_report.py`, `head_stats.py`, `export_attention.py` |
 | `checkpoints/day2_shakespeare.npz` | the Day 2 model, float16 weights, 217 KB |
+| `results/day3_attention.json` | per-layer, per-head attention maps for 3 prompts + measured head stats, 80 KB (input for the Day 4 demo) |
 
 ## Architecture
 
@@ -153,7 +156,15 @@ python scripts/train.py --steps 3000 --eval-every 500 --json runs/day1.json
 python scripts/generate.py checkpoints/day2_shakespeare.npz --prompt "ROMEO:" --temperature 0.8 --top-k 20
 python scripts/generate.py checkpoints/day2_shakespeare.npz --temperature 0     # greedy
 python scripts/evaluate.py checkpoints/day2_shakespeare.npz                    # full val split loss
+
+# Day 3: attention maps and per-head statistics
+python scripts/export_attention.py checkpoints/day2_shakespeare.npz            # JSON (+ PNGs if matplotlib)
+python scripts/head_stats.py checkpoints/day2_shakespeare.npz                  # needs ./data (validation split)
 ```
+
+In code: `logits, attn = model.forward(idx, return_attn=True)` gives one
+`(B, H, T, T)` array of attention probabilities per layer; the logits are
+identical to `model.forward(idx)`.
 
 ## Measured results
 
@@ -341,6 +352,45 @@ saving, so the T = 0.8 and T = 1.0 samples there match these for the first
 40–100 characters and then diverge, presumably where float16 rounding shifts
 a probability across the random draw.
 
+### Day 3: what the attention heads do
+
+Measured on Dec 13, 2026, same machine and environment. Full write-up with the
+definitions, the thresholds and heatmaps: **[docs/attention-heads.md](docs/attention-heads.md)**.
+Raw output: [`results/day3_head_stats.log`](results/day3_head_stats.log) and
+[`.json`](results/day3_head_stats.json).
+
+`scripts/head_stats.py` runs the Day 2 checkpoint over all 1,742 validation
+windows, collects every head's attention map `P = softmax(QKᵀ/√D + M)` and
+averages per-row statistics over 109,746 query rows (2.2 s). Each mass is
+compared with what uniform causal attention would give on the same rows.
+
+| head | entropy (nats) | mean look-back (chars) | prev char | whitespace | word start | label (from thresholds) |
+|---|---|---|---|---|---|---|
+| L0H0 | 1.242 | 2.57 | 0.151 | 0.336 | 0.156 | no clear pattern |
+| L0H1 | 1.419 | 3.24 | 0.184 | 0.315 | 0.181 | no clear pattern |
+| L0H2 | 0.347 | 1.06 | **0.888** | 0.197 | 0.189 | previous character |
+| L0H3 | 0.784 | 2.30 | 0.247 | 0.235 | 0.193 | no clear pattern |
+| L1H0 | 1.851 | 5.62 | 0.153 | 0.139 | 0.178 | no clear pattern |
+| L1H1 | 1.781 | 7.24 | 0.128 | 0.216 | **0.381** | word starts |
+| L1H2 | 1.560 | 5.04 | 0.197 | **0.386** | 0.145 | whitespace |
+| L1H3 | 1.706 | 4.96 | 0.169 | 0.220 | 0.167 | no clear pattern |
+| uniform attention | – | 16.00 | 0.059 | 0.190 | 0.179 | reference |
+
+What the numbers say: one head (L0H2) is a clean previous-character head, 0.888
+of its weight on `i − 1`. Layer 0 is local (look-back 1.06–3.24 characters);
+layer 1 is broader (entropy 1.56–1.85 nats) and looks 5–7 characters back, with
+one head on word starts (2.13× uniform) and one on spaces/newlines (2.03×
+uniform). Four of the eight heads have no clear pattern under these
+statistics. No head acts as a first-position sink (0.016–0.050 vs 0.059
+uniform) and none copies earlier occurrences of the same character.
+
+`scripts/export_attention.py` writes the maps for three prompts to
+[`results/day3_attention.json`](results/day3_attention.json) (80,113 bytes:
+causal rows only, weights as integers in thousandths) and one heatmap per
+prompt to `docs/attention/`:
+
+![attention maps for the ROMEO prompt](docs/attention/prompt0.png)
+
 ## Sampling
 
 At each step the model gives logits `z` over the 65 characters. Generation
@@ -386,9 +436,10 @@ lower. More in [`docs/sampling-and-schedules.md`](docs/sampling-and-schedules.md
 
 - **Day 1:** model core, hand-written backprop for every layer, gradient
   checks, Adam, a short CPU training run with baselines.
-- **Day 2 (this):** 10k-step run (val 1.6020), temperature / top-k / top-p sampling,
+- **Day 2:** 10k-step run (val 1.6020), temperature / top-k / top-p sampling,
   warmup + cosine schedule, float16 `.npz` checkpoints, `generate.py` / `evaluate.py`.
-- **Day 3:** export attention maps per layer/head for visualisation.
+- **Day 3 (this):** per-layer/per-head attention maps (`return_attn=True`), JSON + PNG export,
+  measured head statistics and [docs/attention-heads.md](docs/attention-heads.md).
 - **Day 4:** in-browser demo on Vercel that generates text and shows the attention heads.
 
 ## License

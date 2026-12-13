@@ -8,7 +8,9 @@ pip install -e ".[test]"
 pytest -q
 ```
 
-Only `numpy` and `pytest` are allowed as dependencies.
+Only `numpy` and `pytest` are allowed as dependencies. `matplotlib` is an
+optional extra (`pip install -e ".[viz]"`) used only to draw PNG heatmaps;
+nothing in the package or the tests imports it.
 
 ## Adding a layer
 
