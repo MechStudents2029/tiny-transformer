@@ -23,8 +23,9 @@
   same machine. `web/scripts/check-demo.mjs` is the dependency-free headless check
   (loads the page, generates, checks the attention panel, reports timing).
 - Tests: 85 pytest (5 new: the web assets regenerate byte-for-byte, the blob decodes to
-  the checkpoint, the fixture matches a fresh NumPy run) and 21 vitest. CI has a `web` job:
-  typecheck, vitest, build.
+  the checkpoint, the fixture matches a fresh NumPy run) and 25 vitest, including the
+  three precomputed Day 3 prompts against live TypeScript attention (within the 0.5/1000
+  rounding of the stored maps). CI has a `web` job: typecheck, vitest, build.
 
 ## 0.3.0 — 2026-12-13
 
