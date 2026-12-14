@@ -8,6 +8,8 @@
 browser (TypeScript, no server). Type a prompt, generate with temperature / top-k / top-p,
 and look at any attention head over the generated text.
 
+[![The demo after generating 300 characters from "ROMEO:" (T = 0.8, top-k 20, top-p 0.95), with layer 0 head 2, the previous-character head, selected](docs/demo.png)](https://tiny-transformer-beige.vercel.app)
+
 A decoder-only (GPT-style) transformer written from scratch in Python + NumPy,
 built to understand attention end to end. No PyTorch, no autograd: every
 layer's backward pass is derived by hand (below) and checked against central
