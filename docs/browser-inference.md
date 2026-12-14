@@ -54,7 +54,7 @@ off-by-one in the causal mask moves logits by 1e-3 or more.
 
 `generate.py` computes in float32 (the checkpoint's training dtype). Against it, the
 browser's logits differ by up to 1.07e-5 over all positions of the same prompt (3.6e-6 at
-the last position), about 2.5 × 10⁸ times the TypeScript–NumPy float64 gap. In
+the last position), about 2.4 × 10⁸ times the TypeScript–NumPy float64 gap. In
 probabilities that is 1.1e-7 at the last position, far below anything sampling can
 notice. So for a given set of random numbers, the browser, the float64 NumPy model and the
 float32 CLI pick the same character except in near-ties.

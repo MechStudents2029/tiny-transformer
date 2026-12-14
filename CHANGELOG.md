@@ -25,7 +25,9 @@
 - Tests: 85 pytest (5 new: the web assets regenerate byte-for-byte, the blob decodes to
   the checkpoint, the fixture matches a fresh NumPy run) and 25 vitest, including the
   three precomputed Day 3 prompts against live TypeScript attention (within the 0.5/1000
-  rounding of the stored maps). CI has a `web` job: typecheck, vitest, build.
+  rounding of the stored maps). CI has a `web` job: typecheck, vitest, build, then a headless
+  Chrome smoke test of the built page (loads the weights, generates 200 characters, checks
+  the attention panel, fails on any page error).
 
 ## 0.3.0 — 2026-12-13
 
