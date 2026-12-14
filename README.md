@@ -4,6 +4,10 @@
 ![Python 3.10 | 3.12](https://img.shields.io/badge/python-3.10%20%7C%203.12-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
+**Live demo: [tiny-transformer-beige.vercel.app](https://tiny-transformer-beige.vercel.app)**: the trained model running in your
+browser (TypeScript, no server). Type a prompt, generate with temperature / top-k / top-p,
+and look at any attention head over the generated text.
+
 A decoder-only (GPT-style) transformer written from scratch in Python + NumPy,
 built to understand attention end to end. No PyTorch, no autograd: every
 layer's backward pass is derived by hand (below) and checked against central
@@ -28,9 +32,10 @@ is optional, only for the Day 3 attention heatmap PNGs.)
 | `tiny_transformer/checkpoint.py` | save/load weights + config + vocabulary in one pickle-free `.npz` |
 | `tiny_transformer/evaluate.py` | exact loss over a whole split (every non-overlapping window) |
 | `tiny_transformer/attention.py` | per-head attention statistics (entropy, look-back, mass on self / previous / same / whitespace characters vs a uniform baseline), threshold-based head labels, compact JSON export of maps |
-| `scripts/` | `download_data.py`, `train.py`, `generate.py`, `evaluate.py`, `gradcheck_report.py`, `head_stats.py`, `export_attention.py` |
+| `scripts/` | `download_data.py`, `train.py`, `generate.py`, `evaluate.py`, `gradcheck_report.py`, `head_stats.py`, `export_attention.py`, `export_web.py` |
 | `checkpoints/day2_shakespeare.npz` | the Day 2 model, float16 weights, 217 KB |
 | `results/day3_attention.json` | per-layer, per-head attention maps for 3 prompts + measured head stats, 81 KB (input for the Day 4 demo) |
+| `web/` | the browser demo: TypeScript forward pass (`src/model.ts`), sampler (`src/sampling.ts`), attention heatmaps, vitest parity tests against NumPy |
 
 ## Architecture
 
@@ -165,6 +170,76 @@ python scripts/head_stats.py checkpoints/day2_shakespeare.npz                  #
 In code: `logits, attn = model.forward(idx, return_attn=True)` gives one
 `(B, H, T, T)` array of attention probabilities per layer; the logits are
 identical to `model.forward(idx)`.
+
+## In-browser demo (Day 4)
+
+[tiny-transformer-beige.vercel.app](https://tiny-transformer-beige.vercel.app) is a static Vite + TypeScript page: no backend, no ML
+library, no API calls. It downloads 332 KB in total (225 KB of weights, the 81 KB Day 3
+attention file, 22 KB of HTML/CSS/JS) and computes every forward pass in the tab.
+
+**Weights.** `scripts/export_web.py` turns `checkpoints/day2_shakespeare.npz` into
+`web/public/model/day2_shakespeare.bin`, every parameter as raw little-endian float16
+concatenated in a fixed order (225,154 bytes = 2 × 112,577), plus a JSON manifest with the
+config, the 65-character vocabulary and `{name, shape, offset, size}` per tensor. The
+checkpoint already stores float16, so the conversion is lossless and byte-for-byte
+reproducible (pytest regenerates it and compares). The browser decodes each half to a
+float64 with a 10-line bit decoder.
+
+**Forward pass** (`web/src/model.ts`): the same operations as `tiny_transformer/model.py`
+in the same order, in float64 (plain JavaScript numbers):
+
+```
+x = W_tok[ids] + W_pos[0..T-1]                       (T, 64)
+2 × { h = LN1(x);  q,k,v = split(h W_qkv + b_qkv)    4 heads of 16
+      P = softmax(q kᵀ / 4) over keys j ≤ i          causal: the loop stops at j = i
+      x += concat_h(P v) W_proj + b_proj
+      x += GELU_tanh(LN2(x) W_fc + b_fc) W_mp + b_mp }
+logits = LN_f(x) W_head + b_head                     (T, 65)
+```
+
+Generation crops the text to the last 64 characters and re-runs the whole window for
+each new character. There's no KV cache: with learned absolute positions, every cached key
+would change once the window slides. The sampler (`web/src/sampling.ts`) follows
+`tiny_transformer/sampling.py`: divide by T, keep the top k, softmax, keep the smallest
+prefix whose mass reaches p, then an inverse-CDF draw. A seeded PRNG (mulberry32) means the
+same seed and settings give the same text in the browser. It isn't NumPy's generator, so
+sampled text differs from `generate.py`, but greedy output is identical.
+
+**Attention panel.** After generating, the page runs one more forward pass with the
+attention maps kept and draws the (T × T) map of the chosen layer/head on a canvas,
+with thumbnails of all 8 heads. Clicking a character shows where that query looks. The
+three Day 3 prompts can also be selected, decoded from `results/day3_attention.json`
+(precomputed by NumPy). Each head is labelled with its Day 3 statistics over 1,742
+validation windows (e.g. L0H2: "previous character (0.89)").
+
+**Parity with NumPy (measured).** `scripts/export_web.py` also writes
+`web/test/fixtures/parity.json` from a float64 NumPy model holding the same float16
+weights. `web/test/parity.test.ts` (vitest, in CI) checks:
+
+| check | result |
+|---|---|
+| all 47 × 65 = 3,055 logits for `"ROMEO:\nWhat light through yonder window breaks?"` | max abs difference 4.4e-14 (limit 1e-9) |
+| all 8 attention maps for that prompt | max abs difference 2.4e-15 (limit 1e-12) |
+| last-position logits vs the float32 NumPy model that `generate.py` uses | max abs difference 3.6e-6 |
+| sampling distributions, 5 temperature / top-k / top-p settings | max abs difference < 1e-9, identical support |
+| greedy continuations (80 chars after `"ROMEO:"`, 40 after the prompt above) | identical text |
+
+**Speed (measured).** In headless Chrome on the dev box (8-core Xeon, no GPU), 500
+characters at T = 0.8, top-k 20, top-p 0.95 took 15.4 ms of compute per character, about
+65 characters/s. The float32 NumPy model takes 0.98 ms per character on the same machine:
+NumPy's matrix products use BLAS, and the TypeScript loops are plain scalar code. In the
+same run the page was ready (weights fetched and decoded) 358 ms after navigation.
+
+Run it locally:
+
+```bash
+python scripts/export_web.py                 # regenerate web/public/model/* and the parity fixture
+cd web && npm ci
+npm test                                     # vitest: TS forward pass vs NumPy
+npm run dev                                  # http://localhost:5173
+npm run build && npm run preview &           # then, with google-chrome installed:
+node scripts/check-demo.mjs http://localhost:4173/ 500   # headless smoke test + timing
+```
 
 ## Measured results
 
@@ -432,6 +507,8 @@ lower. More in [`docs/sampling-and-schedules.md`](docs/sampling-and-schedules.md
 - One training run per day, one seed; the checkpoint is the final weights, not the best-val ones.
 - Character-level tokens only (65-symbol vocabulary), no BPE.
 - No dropout, no KV cache for generation (each new character re-runs the full context).
+- The browser forward pass is scalar TypeScript: ~15 ms per character in headless Chrome,
+  about 16× slower than NumPy on the same machine.
 - The loss curve uses 20 random windows; only the final number is also computed on the full validation split.
 
 ## Roadmap
@@ -440,9 +517,10 @@ lower. More in [`docs/sampling-and-schedules.md`](docs/sampling-and-schedules.md
   checks, Adam, a short CPU training run with baselines.
 - **Day 2:** 10k-step run (val 1.6020), temperature / top-k / top-p sampling,
   warmup + cosine schedule, float16 `.npz` checkpoints, `generate.py` / `evaluate.py`.
-- **Day 3 (this):** per-layer/per-head attention maps (`return_attn=True`), JSON + PNG export,
+- **Day 3:** per-layer/per-head attention maps (`return_attn=True`), JSON + PNG export,
   measured head statistics and [docs/attention-heads.md](docs/attention-heads.md).
-- **Day 4:** in-browser demo on Vercel that generates text and shows the attention heads.
+- **Day 4 (this):** [in-browser demo](https://tiny-transformer-beige.vercel.app): the checkpoint as a float16 blob, a TypeScript
+  forward pass matching NumPy to 4.4e-14 per logit, sampling controls and attention heatmaps.
 
 ## License
 

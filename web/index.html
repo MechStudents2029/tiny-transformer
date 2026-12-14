@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>tiny-transformer · in-browser demo</title>
+    <meta name="description" content="A 112,577-parameter character-level transformer trained from scratch in NumPy, running in your browser in TypeScript: generate Shakespeare-ish text and inspect every attention head." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2311131a'/><path d='M3 12 L8 4 L13 12' stroke='%23f4b860' stroke-width='2' fill='none'/></svg>" />
+  </head>
+  <body>
+    <header>
+      <h1>tiny-transformer</h1>
+      <p class="sub">
+        A 2-layer, 4-head character transformer (<span id="nparams">112,577</span> parameters) trained from scratch
+        in NumPy with hand-written backprop, running here in plain TypeScript. No server, no ML library:
+        the weights are a <span id="wsize">225 KB</span> file and every forward pass happens in this tab.
+        <a href="https://github.com/MechStudents2029/tiny-transformer">Source on GitHub</a>.
+      </p>
+    </header>
+
+    <main>
+      <section class="card" id="gen">
+        <h2>Generate</h2>
+        <label class="full">Prompt
+          <textarea id="prompt" rows="3" spellcheck="false">ROMEO:
+</textarea>
+        </label>
+        <div id="prompt-warn" class="warn" hidden></div>
+        <div class="controls">
+          <label>Temperature <output id="temp-out">0.80</output>
+            <input id="temp" type="range" min="0" max="2" step="0.05" value="0.8" /></label>
+          <label>Top-k <output id="topk-out">20</output>
+            <input id="topk" type="range" min="0" max="65" step="1" value="20" /></label>
+          <label>Top-p <output id="topp-out">0.95</output>
+            <input id="topp" type="range" min="0.05" max="1" step="0.01" value="0.95" /></label>
+          <label>Characters <output id="len-out">300</output>
+            <input id="len" type="range" min="20" max="1000" step="10" value="300" /></label>
+          <label class="seed">Seed <input id="seed" type="number" value="0" min="0" step="1" /></label>
+        </div>
+        <div class="buttons">
+          <button id="go" disabled>Loading weights…</button>
+          <button id="stop" class="ghost" disabled>Stop</button>
+          <span id="stats" class="muted"></span>
+        </div>
+        <pre id="output" aria-live="polite"></pre>
+        <div id="next" class="next"></div>
+        <p class="hint muted">Temperature 0 is greedy decoding. Top-k 0 and top-p 1 switch those filters off.
+          Same seed + settings → same text. The context window is 64 characters: older text is cropped.</p>
+      </section>
+
+      <section class="card" id="attn">
+        <h2>Attention</h2>
+        <div class="controls attn-controls">
+          <label>Text
+            <select id="source"></select></label>
+          <div class="heads" id="heads"></div>
+        </div>
+        <p id="head-label" class="muted"></p>
+        <div class="attn-grid">
+          <div class="canvas-wrap">
+            <canvas id="heatmap" width="512" height="512"></canvas>
+            <div class="axis-note muted">rows: query position (attending) · columns: key position (attended to)</div>
+          </div>
+          <div class="side">
+            <p class="muted">Click a character (or a heatmap row) to see where that position looks. Brighter = more weight.</p>
+            <div id="tokens" class="tokens"></div>
+            <div id="row-info" class="row-info"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="muted">
+      Weights: <code>checkpoints/day2_shakespeare.npz</code> (val loss <span id="valloss">1.6020</span>), converted by
+      <code>scripts/export_web.py</code>. The TypeScript forward pass matches the NumPy model: max logit difference
+      4.4e-14 over 3,055 logits (vitest). MIT licensed.
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
