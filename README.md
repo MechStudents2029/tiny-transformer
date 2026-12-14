@@ -226,6 +226,9 @@ weights. `web/test/parity.test.ts` (vitest, in CI) checks:
 | sampling distributions, 5 temperature / top-k / top-p settings | max abs difference < 1e-9, identical support |
 | greedy continuations (80 chars after `"ROMEO:"`, 40 after the prompt above) | identical text |
 
+Where the remaining 1e-14 comes from (summation order, libm), and how it compares with
+the float32 model's 1e-5: [docs/browser-inference.md](docs/browser-inference.md).
+
 **Speed (measured).** In headless Chrome on the dev box (8-core Xeon, no GPU), 500
 characters at T = 0.8, top-k 20, top-p 0.95 took 15.4 ms of compute per character, about
 65 characters/s. The float32 NumPy model takes 0.98 ms per character on the same machine:
