@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.4.0 — 2026-12-14
+
+### Added
+- In-browser demo, deployed at https://tiny-transformer-beige.vercel.app (`web/`, Vite +
+  plain TypeScript, no backend or ML library): generate from a prompt with temperature /
+  top-k / top-p / seed controls, see the next-character distribution, and inspect every
+  attention head as a heatmap over the generated text (plus the three Day 3 prompts from
+  `results/day3_attention.json`, labelled with their measured head statistics).
+- `web/src/model.ts`: the forward pass in float64 TypeScript, operation for operation
+  as in `tiny_transformer/model.py`; `web/src/sampling.ts`: the same temperature → top-k →
+  top-p order as `tiny_transformer/sampling.py`, inverse-CDF draws, a seeded PRNG.
+- `scripts/export_web.py`: the checkpoint as a raw float16 blob (225,154 bytes, lossless)
+  plus a JSON manifest (`tiny-transformer-web/1`), a copy of the Day 3 attention file, and
+  a NumPy parity fixture.
+- Parity measured by vitest against a float64 NumPy model with the same weights: max
+  logit difference 4.4e-14 over 3,055 logits, max attention difference 2.4e-15, sampling
+  distributions within 1e-9, identical greedy continuations. Last-position gap to the
+  float32 model used by `generate.py`: 3.6e-6.
+- Speed measured in headless Chrome on the dev box: 15.4 ms per character (about 65
+  characters/s) for 500 characters, vs 0.98 ms per character for NumPy float32 on the
+  same machine. `web/scripts/check-demo.mjs` is the dependency-free headless check
+  (loads the page, generates, checks the attention panel, reports timing).
+- Tests: 85 pytest (5 new: the web assets regenerate byte-for-byte, the blob decodes to
+  the checkpoint, the fixture matches a fresh NumPy run) and 21 vitest. CI has a `web` job:
+  typecheck, vitest, build.
+
 ## 0.3.0 — 2026-12-13
 
 ### Added

@@ -15,7 +15,7 @@ from .schedule import cosine_lr
 from .checkpoint import load_checkpoint, save_checkpoint
 from .attention import describe_head, head_stats
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 __all__ = [
     "Adam", "Block", "CausalSelfAttention", "CharTokenizer", "Config", "Embedding", "GELU",

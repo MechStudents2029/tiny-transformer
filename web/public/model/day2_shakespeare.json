@@ -1,0 +1,277 @@
+{
+ "format": "tiny-transformer-web/1",
+ "checkpoint": "day2_shakespeare.npz",
+ "checkpoint_sha256": "11549f2b1274b6e050d7d89c2805b7e70645ca6c60f4ad06477667e0f11b4e7c",
+ "weights": "day2_shakespeare.bin",
+ "weights_sha256": "c57e382c2889774670e82af40c9d468589f87f51050ab4048f455c2acc818674",
+ "dtype": "float16",
+ "num_params": 112577,
+ "config": {
+  "vocab_size": 65,
+  "block_size": 64,
+  "n_layer": 2,
+  "n_head": 4,
+  "n_embd": 64,
+  "pos": "learned",
+  "init_std": 0.02,
+  "seed": 0,
+  "dtype": "float32"
+ },
+ "vocab": "\n !$&',-.3:;?ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
+ "val_loss": 1.602025955915451,
+ "full_val_loss": 1.6000625140083917,
+ "steps": 10000,
+ "tensors": [
+  {
+   "name": "tok.W",
+   "shape": [
+    65,
+    64
+   ],
+   "offset": 0,
+   "size": 4160
+  },
+  {
+   "name": "pos.W",
+   "shape": [
+    64,
+    64
+   ],
+   "offset": 4160,
+   "size": 4096
+  },
+  {
+   "name": "blocks.0.ln1.gamma",
+   "shape": [
+    64
+   ],
+   "offset": 8256,
+   "size": 64
+  },
+  {
+   "name": "blocks.0.ln1.beta",
+   "shape": [
+    64
+   ],
+   "offset": 8320,
+   "size": 64
+  },
+  {
+   "name": "blocks.0.attn.qkv.W",
+   "shape": [
+    64,
+    192
+   ],
+   "offset": 8384,
+   "size": 12288
+  },
+  {
+   "name": "blocks.0.attn.qkv.b",
+   "shape": [
+    192
+   ],
+   "offset": 20672,
+   "size": 192
+  },
+  {
+   "name": "blocks.0.attn.proj.W",
+   "shape": [
+    64,
+    64
+   ],
+   "offset": 20864,
+   "size": 4096
+  },
+  {
+   "name": "blocks.0.attn.proj.b",
+   "shape": [
+    64
+   ],
+   "offset": 24960,
+   "size": 64
+  },
+  {
+   "name": "blocks.0.ln2.gamma",
+   "shape": [
+    64
+   ],
+   "offset": 25024,
+   "size": 64
+  },
+  {
+   "name": "blocks.0.ln2.beta",
+   "shape": [
+    64
+   ],
+   "offset": 25088,
+   "size": 64
+  },
+  {
+   "name": "blocks.0.mlp.fc.W",
+   "shape": [
+    64,
+    256
+   ],
+   "offset": 25152,
+   "size": 16384
+  },
+  {
+   "name": "blocks.0.mlp.fc.b",
+   "shape": [
+    256
+   ],
+   "offset": 41536,
+   "size": 256
+  },
+  {
+   "name": "blocks.0.mlp.proj.W",
+   "shape": [
+    256,
+    64
+   ],
+   "offset": 41792,
+   "size": 16384
+  },
+  {
+   "name": "blocks.0.mlp.proj.b",
+   "shape": [
+    64
+   ],
+   "offset": 58176,
+   "size": 64
+  },
+  {
+   "name": "blocks.1.ln1.gamma",
+   "shape": [
+    64
+   ],
+   "offset": 58240,
+   "size": 64
+  },
+  {
+   "name": "blocks.1.ln1.beta",
+   "shape": [
+    64
+   ],
+   "offset": 58304,
+   "size": 64
+  },
+  {
+   "name": "blocks.1.attn.qkv.W",
+   "shape": [
+    64,
+    192
+   ],
+   "offset": 58368,
+   "size": 12288
+  },
+  {
+   "name": "blocks.1.attn.qkv.b",
+   "shape": [
+    192
+   ],
+   "offset": 70656,
+   "size": 192
+  },
+  {
+   "name": "blocks.1.attn.proj.W",
+   "shape": [
+    64,
+    64
+   ],
+   "offset": 70848,
+   "size": 4096
+  },
+  {
+   "name": "blocks.1.attn.proj.b",
+   "shape": [
+    64
+   ],
+   "offset": 74944,
+   "size": 64
+  },
+  {
+   "name": "blocks.1.ln2.gamma",
+   "shape": [
+    64
+   ],
+   "offset": 75008,
+   "size": 64
+  },
+  {
+   "name": "blocks.1.ln2.beta",
+   "shape": [
+    64
+   ],
+   "offset": 75072,
+   "size": 64
+  },
+  {
+   "name": "blocks.1.mlp.fc.W",
+   "shape": [
+    64,
+    256
+   ],
+   "offset": 75136,
+   "size": 16384
+  },
+  {
+   "name": "blocks.1.mlp.fc.b",
+   "shape": [
+    256
+   ],
+   "offset": 91520,
+   "size": 256
+  },
+  {
+   "name": "blocks.1.mlp.proj.W",
+   "shape": [
+    256,
+    64
+   ],
+   "offset": 91776,
+   "size": 16384
+  },
+  {
+   "name": "blocks.1.mlp.proj.b",
+   "shape": [
+    64
+   ],
+   "offset": 108160,
+   "size": 64
+  },
+  {
+   "name": "ln_f.gamma",
+   "shape": [
+    64
+   ],
+   "offset": 108224,
+   "size": 64
+  },
+  {
+   "name": "ln_f.beta",
+   "shape": [
+    64
+   ],
+   "offset": 108288,
+   "size": 64
+  },
+  {
+   "name": "head.W",
+   "shape": [
+    64,
+    65
+   ],
+   "offset": 108352,
+   "size": 4160
+  },
+  {
+   "name": "head.b",
+   "shape": [
+    65
+   ],
+   "offset": 112512,
+   "size": 65
+  }
+ ]
+}

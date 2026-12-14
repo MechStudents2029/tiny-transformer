@@ -53,3 +53,23 @@ jobs:
           pip install -e ".[viz]"
           python scripts/export_attention.py checkpoints/day2_shakespeare.npz --json /tmp/attn.json --png-dir /tmp/attention
           test -s /tmp/attention/prompt0.png
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: TypeScript forward pass vs NumPy fixture (vitest)
+        run: npm test
+      - name: Build
+        run: npm run build

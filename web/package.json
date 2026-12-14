@@ -1,0 +1,22 @@
+{
+  "name": "tiny-transformer-demo",
+  "version": "0.4.0",
+  "private": true,
+  "description": "In-browser demo for tiny-transformer: the Day 2 NumPy checkpoint running in TypeScript, with temperature/top-k/top-p sampling and per-head attention heatmaps.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Adam Rouzaqui",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
+  }
+}
